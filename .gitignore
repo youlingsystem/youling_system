@@ -1,0 +1,19 @@
+# Python runtime artifacts
+__pycache__/
+*.py[cod]
+
+# Node/Vite artifacts
+frontend/node_modules/
+frontend/dist/
+
+# Local runtime state
+map_client_debug.jsonl
+memory/
+sessions/
+runtime_state/
+
+# Generated frontend build output
+static/vue-unified/
+
+# OS/editor noise
+.DS_Store

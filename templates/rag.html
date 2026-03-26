@@ -281,8 +281,9 @@
             min-height: 100px;
         }
     </style>
+    <link rel="stylesheet" href="/static/css/apple-ui.css">
 </head>
-<body>
+<body class="page-rag">
     <div class="header">
         <div class="container">
             <a href="/" class="back-btn">
@@ -694,7 +695,7 @@
                     console.error("Map generation error:", data.error);
                     alert("无法生成地图: " + data.error);
                 } else {
-                    $('#route-map').attr('src', data.map_url);
+                    $('#route-map').attr('src', `${data.map_url}${data.map_url.includes('?') ? '&' : '?'}ts=${Date.now()}`);
                 }
             },
             error: function(xhr, status, error) {

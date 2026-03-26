@@ -1,0 +1,669 @@
+.page-unified {
+    --ux-bg-top: #edf2f5;
+    --ux-bg-bottom: #f7efe7;
+    --ux-panel: rgba(255, 255, 255, 0.82);
+    --ux-panel-strong: rgba(255, 255, 255, 0.92);
+    --ux-border: rgba(22, 47, 74, 0.08);
+    --ux-shadow: 0 28px 54px rgba(19, 38, 61, 0.08);
+    --ux-text: #182a42;
+    --ux-text-soft: #5d6c81;
+    --ux-deep: #0f2238;
+    --ux-accent: #0d8a8f;
+    --ux-warm: #c77832;
+    background:
+        radial-gradient(circle at 8% 12%, rgba(13, 138, 143, 0.12), transparent 24%),
+        radial-gradient(circle at 92% 18%, rgba(199, 120, 50, 0.14), transparent 24%),
+        linear-gradient(180deg, var(--ux-bg-top) 0%, var(--ux-bg-bottom) 100%);
+    color: var(--ux-text);
+}
+
+.page-unified .navbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(14, 31, 51, 0.78) !important;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 16px 36px rgba(14, 31, 51, 0.12);
+}
+
+.page-unified .unified-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.page-unified .nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.page-unified .nav-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 42px;
+    padding: 0.6rem 1rem;
+    border-radius: 999px;
+    text-decoration: none;
+    color: rgba(255, 255, 255, 0.86);
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    font-size: 0.92rem;
+}
+
+.page-unified .unified-shell {
+    padding: 1rem 1.25rem 2rem;
+    max-width: 1540px;
+}
+
+.page-unified .experience-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(360px, 0.7fr);
+    gap: 0.9rem;
+    margin-bottom: 0.95rem;
+}
+
+.page-unified .experience-copy,
+.page-unified .experience-aside,
+.page-unified .panel-card,
+.page-unified .route-info {
+    border-radius: 30px;
+    border: 1px solid var(--ux-border);
+    background: var(--ux-panel);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: var(--ux-shadow);
+}
+
+.page-unified .experience-copy {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    background:
+        linear-gradient(135deg, rgba(16, 34, 56, 0.96), rgba(19, 68, 82, 0.9)),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.06), transparent);
+    color: white;
+    border-color: rgba(255, 255, 255, 0.08);
+}
+
+.page-unified .experience-topline {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-width: 0;
+}
+
+.page-unified .experience-heading {
+    min-width: 0;
+}
+
+.page-unified .experience-kicker,
+.page-unified .section-overline {
+    display: inline-block;
+    font-size: 0.78rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.62);
+}
+
+.page-unified .experience-copy h1 {
+    margin: 0.35rem 0 0;
+    font-size: clamp(1.15rem, 1.6vw, 1.45rem);
+    line-height: 1.12;
+    letter-spacing: -0.04em;
+    max-width: 18ch;
+}
+
+.page-unified .experience-copy p {
+    margin: 0;
+    max-width: 42ch;
+    color: rgba(255, 255, 255, 0.78);
+    line-height: 1.55;
+    font-size: 0.92rem;
+}
+
+.page-unified .quick-prompts {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.55rem;
+    margin-top: 0;
+}
+
+.page-unified .quick-prompt {
+    min-height: 38px;
+    padding: 0.55rem 0.9rem;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.08);
+    color: white;
+    font-size: 0.86rem;
+    transition: transform 0.28s ease, background 0.28s ease, border-color 0.28s ease;
+}
+
+.page-unified .quick-prompt:hover {
+    transform: translateY(-2px);
+    background: rgba(255, 255, 255, 0.14);
+}
+
+.page-unified .experience-aside {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.9rem 1rem;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(250, 252, 253, 0.86));
+}
+
+.page-unified .signal-card {
+    flex: 1 1 220px;
+    padding: 0.9rem 1rem;
+    border-radius: 20px;
+    background: linear-gradient(135deg, rgba(13, 138, 143, 0.12), rgba(199, 120, 50, 0.12));
+    border: 1px solid rgba(13, 138, 143, 0.08);
+}
+
+.page-unified .signal-label {
+    display: inline-block;
+    font-size: 0.76rem;
+    color: var(--ux-text-soft);
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+}
+
+.page-unified .signal-card strong {
+    display: block;
+    margin: 0.3rem 0;
+    font-size: 1rem;
+    letter-spacing: -0.04em;
+}
+
+.page-unified .signal-card p {
+    margin: 0;
+    color: var(--ux-text-soft);
+    line-height: 1.45;
+    font-size: 0.86rem;
+}
+
+.page-unified .signal-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.55rem;
+    flex: 1 1 220px;
+    margin-top: 0;
+}
+
+.page-unified .signal-mini {
+    padding: 0.7rem 0.8rem;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.88);
+    border: 1px solid rgba(22, 47, 74, 0.06);
+}
+
+.page-unified .signal-mini span {
+    display: block;
+    font-size: 0.76rem;
+    color: var(--ux-text-soft);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+}
+
+.page-unified .signal-mini strong {
+    display: block;
+    margin-top: 0.3rem;
+    font-size: 0.9rem;
+}
+
+.page-unified .unified-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+        "map map"
+        "chat graph";
+    grid-template-rows: minmax(680px, 0.98fr) minmax(380px, 1fr);
+    gap: 1.2rem;
+    height: auto;
+    min-height: calc(100vh - 180px);
+}
+
+.page-unified .panel-card {
+    overflow: hidden;
+}
+
+.page-unified .chat-area {
+    grid-area: chat;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(249, 251, 253, 0.88));
+}
+
+.page-unified .map-area,
+.page-unified .graph-area {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.84), rgba(245, 247, 250, 0.82));
+}
+
+.page-unified .map-area {
+    grid-area: map;
+    position: relative;
+}
+
+.page-unified .graph-area {
+    grid-area: graph;
+}
+
+.page-unified .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1.1rem;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(246, 249, 252, 0.88));
+    border-bottom: 1px solid rgba(22, 47, 74, 0.06);
+}
+
+.page-unified .section-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--ux-text);
+    font-size: 1.02rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+.page-unified .section-overline {
+    color: var(--ux-text-soft);
+}
+
+.page-unified .section-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 34px;
+    padding: 0.3rem 0.75rem;
+    border-radius: 999px;
+    background: rgba(13, 138, 143, 0.1);
+    color: var(--ux-accent);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+}
+
+.page-unified .chat-content {
+    padding: 1.1rem;
+}
+
+.page-unified .chat-content::-webkit-scrollbar,
+.page-unified .reasoning-content::-webkit-scrollbar {
+    width: 10px;
+}
+
+.page-unified .chat-content::-webkit-scrollbar-thumb,
+.page-unified .reasoning-content::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: rgba(16, 36, 63, 0.14);
+}
+
+.page-unified .input-area {
+    padding: 1rem 1.1rem 1.15rem;
+    border-top: 1px solid rgba(22, 47, 74, 0.06);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0.6));
+}
+
+.page-unified .input-shell {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    flex: 1;
+    min-height: 62px;
+    padding: 0 1rem;
+    border-radius: 22px;
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid rgba(16, 36, 63, 0.08);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 12px 24px rgba(20, 35, 58, 0.05);
+}
+
+.page-unified .input-shell i {
+    color: var(--ux-accent);
+    font-size: 1rem;
+}
+
+.page-unified #prompt {
+    height: 100%;
+    min-height: 58px;
+    padding: 0;
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+.page-unified #prompt:focus {
+    transform: none;
+}
+
+.page-unified .send-button {
+    min-width: 128px;
+    min-height: 62px;
+    border-radius: 22px !important;
+    background: linear-gradient(135deg, #10304f, #1d5a71 62%, #228ea1) !important;
+    box-shadow: 0 18px 36px rgba(19, 54, 82, 0.2);
+}
+
+.page-unified .route-info {
+    margin-top: 1.2rem;
+    padding: 1.35rem;
+}
+
+.page-unified .map-container,
+.page-unified .graph-container {
+    height: calc(100% - 76px);
+}
+
+.page-unified .travel-agent-dock {
+    position: absolute;
+    left: 1rem;
+    right: 1rem;
+    bottom: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.9rem 1rem;
+    border-radius: 18px;
+    background: rgba(11, 30, 49, 0.8);
+    color: rgba(255, 255, 255, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 20px 40px rgba(9, 22, 36, 0.24);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    z-index: 3;
+}
+
+.page-unified .travel-agent-dock-main,
+.page-unified .travel-agent-dock-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.page-unified .travel-agent-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #67d7df;
+    box-shadow: 0 0 0 8px rgba(103, 215, 223, 0.14);
+    flex-shrink: 0;
+}
+
+.page-unified .travel-agent-card {
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+    right: 1rem;
+    max-width: 420px;
+    padding: 1rem 1rem 1rem;
+    border-radius: 24px;
+    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid rgba(22, 47, 74, 0.08);
+    box-shadow: 0 24px 48px rgba(14, 31, 51, 0.18);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    z-index: 4;
+    transition: opacity 0.28s ease, transform 0.28s ease;
+}
+
+.page-unified .travel-agent-card.is-hidden {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-12px);
+}
+
+.page-unified .travel-agent-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+}
+
+.page-unified .travel-agent-eyebrow {
+    display: inline-block;
+    font-size: 0.76rem;
+    color: var(--ux-text-soft);
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+}
+
+.page-unified .travel-agent-head h3 {
+    margin: 0.35rem 0 0;
+    font-size: 1.18rem;
+    letter-spacing: -0.03em;
+}
+
+.page-unified .travel-agent-weather {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 34px;
+    padding: 0.35rem 0.75rem;
+    border-radius: 999px;
+    background: rgba(13, 138, 143, 0.1);
+    color: var(--ux-accent);
+    font-size: 0.82rem;
+    white-space: nowrap;
+}
+
+.page-unified .travel-agent-message {
+    margin: 0 0 0.9rem;
+    color: #30425a;
+    line-height: 1.75;
+}
+
+.page-unified .travel-agent-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+}
+
+.page-unified .agent-action-btn {
+    min-height: 38px;
+    padding: 0.55rem 0.85rem;
+    border-radius: 999px;
+    border: 1px solid rgba(13, 138, 143, 0.12);
+    background: rgba(13, 138, 143, 0.08);
+    color: var(--ux-accent);
+    font-size: 0.9rem;
+    transition: transform 0.24s ease, background 0.24s ease, border-color 0.24s ease;
+}
+
+.page-unified .agent-action-btn:hover {
+    transform: translateY(-1px);
+    background: rgba(13, 138, 143, 0.14);
+}
+
+.page-unified .travel-agent-close {
+    position: absolute;
+    top: 0.9rem;
+    right: 0.9rem;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(16, 36, 63, 0.06);
+    color: #506072;
+}
+
+.page-unified .graph-container {
+    background:
+        radial-gradient(circle at 20% 20%, rgba(49, 105, 129, 0.18), transparent 22%),
+        radial-gradient(circle at 80% 10%, rgba(199, 120, 50, 0.16), transparent 18%),
+        linear-gradient(180deg, #10253a, #142f47);
+}
+
+.page-unified .graph-container svg text {
+    font-family: "SF Pro Display", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+.page-unified .map-container iframe {
+    border-radius: 0 0 28px 28px;
+}
+
+.page-unified .response-container,
+.page-unified .assistant-message,
+.page-unified .user-message,
+.page-unified .reasoning-container,
+.page-unified .travel-route-container,
+.page-unified .travel-advice,
+.page-unified .travel-tips {
+    border-radius: 24px !important;
+}
+
+.page-unified .message-container {
+    animation: unified-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes unified-rise {
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.page-unified .reasoning-header,
+.page-unified .response-status,
+.page-unified .travel-route-header {
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+
+.page-unified .travel-route-header {
+    background: linear-gradient(135deg, rgba(16, 48, 79, 0.92), rgba(34, 142, 161, 0.88));
+}
+
+.page-unified .travel-route-day {
+    border-radius: 18px;
+}
+
+.page-unified .poi-item {
+    border-bottom-color: rgba(16, 36, 63, 0.06);
+}
+
+.page-unified .markdown-content p,
+.page-unified .markdown-content li,
+.page-unified .markdown-content td {
+    color: #203246;
+}
+
+@media (max-width: 1180px) {
+    .page-unified .experience-hero,
+    .page-unified .unified-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .page-unified .experience-copy,
+    .page-unified .experience-aside {
+        flex-wrap: wrap;
+    }
+
+    .page-unified .quick-prompts {
+        justify-content: flex-start;
+    }
+
+    .page-unified .unified-grid {
+        grid-template-rows: auto;
+        min-height: auto;
+    }
+
+    .page-unified .chat-area,
+    .page-unified .map-area,
+    .page-unified .graph-area {
+        grid-column: auto;
+        grid-row: auto;
+        min-height: 400px;
+    }
+}
+
+@media (max-width: 768px) {
+    .page-unified .unified-shell {
+        padding: 1rem 0.85rem 1.5rem;
+    }
+
+    .page-unified .experience-copy,
+    .page-unified .experience-aside,
+    .page-unified .panel-card,
+    .page-unified .route-info {
+        border-radius: 24px;
+    }
+
+    .page-unified .experience-copy,
+    .page-unified .experience-aside,
+    .page-unified .chat-content,
+    .page-unified .route-info {
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
+
+    .page-unified .experience-copy,
+    .page-unified .experience-aside {
+        display: grid;
+        gap: 0.8rem;
+    }
+
+    .page-unified .experience-topline {
+        display: grid;
+        gap: 0.65rem;
+    }
+
+    .page-unified .experience-copy h1 {
+        max-width: none;
+    }
+
+    .page-unified .experience-copy p {
+        max-width: none;
+        font-size: 0.88rem;
+    }
+
+    .page-unified .quick-prompts {
+        justify-content: flex-start;
+    }
+
+    .page-unified .signal-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .page-unified .input-area {
+        flex-direction: column;
+    }
+
+    .page-unified .input-shell,
+    .page-unified .send-button {
+        width: 100%;
+    }
+
+    .page-unified .travel-agent-card,
+    .page-unified .travel-agent-dock {
+        left: 0.75rem;
+        right: 0.75rem;
+    }
+
+    .page-unified .travel-agent-dock {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .page-unified .nav-actions {
+        gap: 0.5rem;
+    }
+
+    .page-unified .nav-pill {
+        display: none;
+    }
+}

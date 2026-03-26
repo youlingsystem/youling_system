@@ -6,6 +6,7 @@
     <title>智游灵 - 深度思考旅游助手</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css">
+    <script src="https://cdn.jsdelivr.net/npm/marked@4.0.10/marked.min.js"></script>
     <style>
         body, html {
             margin: 0;
@@ -311,8 +312,9 @@
             }
         }
     </style>
+    <link rel="stylesheet" href="/static/css/apple-ui.css">
 </head>
-<body>
+<body class="page-chat">
     <div class="header">
         <div class="container">
             <a href="/" class="back-btn">
@@ -356,6 +358,70 @@
 
     <script>
         let isProcessing = false;
+
+        marked.setOptions({
+            breaks: true,
+            gfm: true,
+            smartLists: true
+        });
+
+        function normalizeAnswerMarkdown(text) {
+            if (!text) return '';
+            return text
+                .replace(/\r/g, '')
+                .replace(/[ \t]+\n/g, '\n')
+                .replace(/([^\n])\s*(---+)\s*/g, '$1\n\n---\n\n')
+                .replace(/([^\n])\s*(#{2,4}\s+)/g, '$1\n\n$2')
+                .replace(/([^\n])\s*(\*\*(?:第[一二三四五六七八九十0-9]+天|第一天|第二天|第三天|第四天|第五天)[^*\n]{0,40}\*\*)/g, '$1\n\n### $2')
+                .replace(/([^\n])\s*(\*\*(?:上午|中午|下午|傍晚|晚上|早餐|午餐|晚餐|交通衔接|交通|预算|门票|住宿|提醒|贴士|建议|总结)[^*\n]{0,20}\*\*)/g, '$1\n- $2')
+                .replace(/([^\n])\s*(\*\*\d{1,2}:\d{2}\*\*)/g, '$1\n- $2')
+                .replace(/([^\n])\s*(\d+\.\s+\*\*)/g, '$1\n$2')
+                .replace(/([^\n])\s*(-\s+\*\*)/g, '$1\n$2')
+                .replace(/^\s*-\s*$/gm, '')
+                .replace(/\n{3,}/g, '\n\n')
+                .trim();
+        }
+
+        function normalizeReasoningMarkdown(text) {
+            if (!text) return '';
+            const lines = text
+                .replace(/\r/g, '')
+                .split('\n')
+                .map(line => line.trim())
+                .filter(Boolean);
+
+            return lines.map(line => {
+                if (/^[-*#>0-9]/.test(line)) {
+                    return line;
+                }
+                return `- ${line}`;
+            }).join('\n');
+        }
+
+        function renderMarkdown(text, mode = 'answer') {
+            if (!text) return '';
+            try {
+                const normalized = mode === 'reasoning'
+                    ? normalizeReasoningMarkdown(text)
+                    : normalizeAnswerMarkdown(text);
+                return marked.parse(normalized);
+            } catch (error) {
+                console.error('Markdown渲染失败:', error);
+                return text
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/\n/g, '<br>');
+            }
+        }
+
+        function updateToggleState(content, icon, label) {
+            const collapsed = content.classList.contains('collapsed');
+            icon.classList.toggle('collapsed', collapsed);
+            if (label) {
+                label.textContent = collapsed ? '展开思考' : '折叠思考';
+            }
+        }
         
         function sendPrompt() {
             if (isProcessing) return;
@@ -364,6 +430,10 @@
             if (!prompt) return;
             
             isProcessing = true;
+            const promptInput = document.getElementById('prompt');
+            const sendButton = document.querySelector('.send-button');
+            sendButton.disabled = true;
+            sendButton.innerHTML = '<i class="bi bi-stars"></i> 生成中';
             
             const responseDiv = document.getElementById('response');
             
@@ -387,12 +457,18 @@
             
             const reasoningTitle = document.createElement('div');
             reasoningTitle.className = 'reasoning-title';
-            reasoningTitle.innerHTML = '<i class="bi bi-braces"></i> 思维链过程';
+            reasoningTitle.innerHTML = '<i class="bi bi-brilliance"></i> 思考过程';
+
+            const toggleLabel = document.createElement('span');
+            toggleLabel.className = 'ms-2 small';
+            toggleLabel.style.color = '#7d8ea6';
+            toggleLabel.textContent = '折叠思考';
             
             const toggleIcon = document.createElement('i');
             toggleIcon.className = 'bi bi-chevron-down toggle-icon';
             
             reasoningHeader.appendChild(reasoningTitle);
+            reasoningHeader.appendChild(toggleLabel);
             reasoningHeader.appendChild(toggleIcon);
             
             // 点击切换显示/隐藏思考过程
@@ -400,12 +476,12 @@
                 const content = reasoningContainer.querySelector('.reasoning-content');
                 const icon = reasoningHeader.querySelector('.toggle-icon');
                 content.classList.toggle('collapsed');
-                icon.classList.toggle('collapsed');
+                updateToggleState(content, icon, toggleLabel);
             };
             
             // 创建思考过程内容区域
             const reasoningContent = document.createElement('div');
-            reasoningContent.className = 'reasoning-content';
+            reasoningContent.className = 'reasoning-content markdown-content';
             
             // 创建分隔线
             const separator = document.createElement('div');
@@ -414,7 +490,7 @@
             
             // 创建最终答案区域
             const finalAnswer = document.createElement('div');
-            finalAnswer.className = 'final-answer';
+            finalAnswer.className = 'final-answer markdown-content';
             
             // 组装所有元素
             reasoningContainer.appendChild(reasoningHeader);
@@ -466,6 +542,8 @@
                         }
                         
                         isProcessing = false;
+                        sendButton.disabled = false;
+                        sendButton.innerHTML = '<i class="bi bi-send"></i> 发送';
                         return;
                     }
                     
@@ -480,7 +558,7 @@
                                 if (data.type === 'reasoning') {
                                     // 更新思考内容
                                     reasoningText += data.content;
-                                    reasoningContent.textContent = reasoningText;
+                                    reasoningContent.innerHTML = renderMarkdown(reasoningText, 'reasoning');
                                     
                                     // 自动滚动到底部
                                     reasoningContent.scrollTop = reasoningContent.scrollHeight;
@@ -499,12 +577,10 @@
                                 } else if (data.type === 'content') {
                                     // 更新最终答案
                                     finalText += data.content;
-                                    
-                                    // 创建段落并应用格式
-                                    finalAnswer.innerHTML = formatText(finalText);
+                                    finalAnswer.innerHTML = renderMarkdown(finalText, 'answer');
                                     
                                     // 自动滚动到容器底部
-                                    window.scrollTo(0, document.body.scrollHeight);
+                                    responseContainer.scrollIntoView({ behavior: 'smooth', block: 'end' });
                                 }
                             } catch (e) {
                                 console.error('解析数据错误:', e);
@@ -521,31 +597,12 @@
                 console.error('请求出错:', error);
                 responseContainer.innerHTML = '<div class="alert alert-danger">请求出错，请重试</div>';
                 isProcessing = false;
+                sendButton.disabled = false;
+                sendButton.innerHTML = '<i class="bi bi-send"></i> 发送';
             });
             
             // 清空输入框
-            document.getElementById('prompt').value = '';
-        }
-        
-        // 格式化文本，处理Markdown风格的格式
-        function formatText(text) {
-            // 替换换行符为段落
-            let formatted = text.replace(/\n\n/g, '</p><p>').replace(/\n/g, '<br>');
-            
-            // 包裹在段落标签中
-            formatted = '<p>' + formatted + '</p>';
-            
-            // 处理Markdown样式的列表
-            formatted = formatted.replace(/- (.*?)(<br>|<\/p>)/g, '<li>$1</li>$2');
-            formatted = formatted.replace(/<p>(<li>.*?<\/li>)<\/p>/g, '<ul>$1</ul>');
-            
-            // 处理Markdown样式的加粗
-            formatted = formatted.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-            
-            // 处理Markdown样式的斜体
-            formatted = formatted.replace(/\*(.*?)\*/g, '<em>$1</em>');
-            
-            return formatted;
+            promptInput.value = '';
         }
         
         // 设置示例问题

@@ -1,966 +1,403 @@
 <!DOCTYPE html>
-<html>
+<html lang="zh-CN">
 <head>
-    
-    <meta http-equiv="content-type" content="text/html; charset=UTF-8" />
-    
-        <script>
-            L_NO_TOUCH = false;
-            L_DISABLE_3D = false;
-        </script>
-    
-    <style>html, body {width: 100%;height: 100%;margin: 0;padding: 0;}</style>
-    <style>#map {position:absolute;top:0;bottom:0;right:0;left:0;}</style>
-    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.js"></script>
-    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.js"></script>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.css"/>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css"/>
-    <link rel="stylesheet" href="https://netdna.bootstrapcdn.com/bootstrap/3.0.0/css/bootstrap-glyphicons.css"/>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.2.0/css/all.min.css"/>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.css"/>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/python-visualization/folium/folium/templates/leaflet.awesome.rotate.min.css"/>
-    
-            <meta name="viewport" content="width=device-width,
-                initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-            <style>
-                #map_dfe8d2e23eab0f530b93c8f8f0ca5cb6 {
-                    position: relative;
-                    width: 100.0%;
-                    height: 100.0%;
-                    left: 0.0%;
-                    top: 0.0%;
-                }
-                .leaflet-container { font-size: 1rem; }
-            </style>
-        
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>路线地图</title>
+  <style>
+    html, body, #baidu-map-root {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      background: #f3f6fb;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    .map-watermark {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      z-index: 2;
+      display: none;
+      align-items: flex-start;
+      gap: 10px;
+      max-width: min(360px, calc(100% - 24px));
+      padding: 10px 12px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.14);
+      color: #0f172a;
+      font-size: 12px;
+      backdrop-filter: blur(12px);
+    }
+    .map-watermark.is-visible {
+      display: flex;
+    }
+    .map-watermark-copy {
+      min-width: 0;
+    }
+    .map-watermark strong {
+      display: block;
+      font-size: 13px;
+    }
+    .map-watermark button {
+      flex: 0 0 auto;
+      width: 24px;
+      height: 24px;
+      border: none;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.08);
+      color: #0f172a;
+      font-size: 14px;
+      line-height: 24px;
+      cursor: pointer;
+    }
+    .info-window {
+      max-width: 280px;
+      line-height: 1.6;
+      color: #1f2937;
+      font-size: 13px;
+    }
+    .info-window h4 {
+      margin: 0 0 8px;
+      font-size: 15px;
+      color: #111827;
+    }
+    .info-window p {
+      margin: 0;
+      color: #4b5563;
+    }
+    #fallback-map {
+      display: none;
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+  </style>
 </head>
 <body>
-    
-    
-            <div class="folium-map" id="map_dfe8d2e23eab0f530b93c8f8f0ca5cb6" ></div>
-        
+  <div id="map-watermark" class="map-watermark">
+    <div class="map-watermark-copy">
+      <strong id="map-provider-name">高德地图兼容模式</strong>
+      <span id="map-provider-note">百度地图不可用时，自动回退到底图模式</span>
+    </div>
+    <button id="map-watermark-close" type="button" aria-label="关闭提示">×</button>
+  </div>
+  <div id="baidu-map-root"></div>
+  <iframe id="fallback-map" title="地图回退"></iframe>
+  <script>
+    window._BMapSecurityConfig = {
+      ...(window._BMapSecurityConfig || {}),
+      serviceHost: `${window.location.origin}/baidu_proxy/service`
+    };
+    const payload = {"routes": [[{"id": 18, "name": "望山桥", "description": "📍虎丘南门 望山桥北堍 凌霄花依黄墙 如诗如画折扇景", "cultural_description": "望山桥是杭州著名的景点景点，📍虎丘南门 望山桥北堍 凌霄花依黄墙 如诗如画折扇景。这里蕴含着丰富的凌霄花, normal, title等文化元素，是了解杭州历史文化的重要窗口。游览时可以深入体验当地特色，感受杭州的独特魅力。建议花费60分钟细细品味这里的文化底蕴。", "latitude": 30.239296, "longitude": 120.139431, "day_index": 0, "poi_index": 0}, {"id": 23, "name": "卖鱼桥码头", "description": "比起西湖雷峰塔更值得探访的是藏着老杭州古韵的京杭大运河人少街清卖鱼桥码头静候你的到来", "cultural_description": "卖鱼桥码头是杭州著名的景点景点，比起西湖雷峰塔更值得探访的是藏着老杭州古韵的京杭大运河人少街清卖鱼桥码头静候你的到来。这里蕴含着丰富的京杭大运河, 杭州, normal等文化元素，是了解杭州历史文化的重要窗口。游览时可以深入体验当地特色，感受杭州的独特魅力。建议花费60分钟细细品味这里的文化底蕴。", "latitude": 30.296593, "longitude": 120.145888, "day_index": 0, "poi_index": 1}, {"id": 4, "name": "西溪国家湿地公园", "description": "节日氛围渐浓 西溪湿地灯笼高挂 彩灯随风轻摇 美不胜收", "cultural_description": "西溪国家湿地公园是杭州著名的景点景点，节日氛围渐浓 西溪湿地灯笼高挂 彩灯随风轻摇 美不胜收。这里蕴含着丰富的西溪, 湿地, video等文化元素，是了解杭州历史文化的重要窗口。游览时可以深入体验当地特色，感受杭州的独特魅力。建议花费60分钟细细品味这里的文化底蕴。", "latitude": 30.255079, "longitude": 120.061159, "day_index": 0, "poi_index": 2}, {"id": 25, "name": "杭州之江国家旅游度假区", "description": "杭州之江国家旅游度假区 湖光山色间 悠享自然与文化交融的休闲天堂", "cultural_description": "杭州之江国家旅游度假区是杭州著名的景点景点，杭州之江国家旅游度假区 湖光山色间 悠享自然与文化交融的休闲天堂。这里蕴含着丰富的normal, title, desc等文化元素，是了解杭州历史文化的重要窗口。游览时可以深入体验当地特色，感受杭州的独特魅力。建议花费60分钟细细品味这里的文化底蕴。", "latitude": 30.177195, "longitude": 120.107481, "day_index": 0, "poi_index": 3}], [{"id": 15, "name": "长河古镇", "description": "长河古镇中 老人围聚 手工打糍粑 乐享传统时光 #糍粑# #手工糍粑#", "cultural_description": "长河古镇是杭州著名的景点景点，长河古镇中 老人围聚 手工打糍粑 乐享传统时光 #糍粑# #手工糍粑#。这里蕴含着丰富的糍粑, 快乐, 话题等文化元素，是了解杭州历史文化的重要窗口。游览时可以深入体验当地特色，感受杭州的独特魅力。建议花费60分钟细细品味这里的文化底蕴。", "latitude": 30.170096, "longitude": 120.195555, "day_index": 1, "poi_index": 0}, {"id": 1, "name": "天路飞瀑旅游景区", "description": "徽州天路自驾游全程125KM建议两天时间途经屯溪古街徽州天路大峡谷白际岭观景台等沿途古树瀑布梯田风光", "cultural_description": "天路飞瀑旅游景区是杭州著名的景点景点，徽州天路自驾游全程125KM建议两天时间途经屯溪古街徽州天路大峡谷白际岭观景台等沿途古树瀑布梯田风光。这里蕴含着丰富的徽州, 观景台, 古街等文化元素，是了解杭州历史文化的重要窗口。游览时可以深入体验当地特色，感受杭州的独特魅力。建议花费60分钟细细品味这里的文化底蕴。", "latitude": 30.143953, "longitude": 118.921043, "day_index": 1, "poi_index": 1}, {"id": 2, "name": "湘湖旅游度假区-香炉水景", "description": "雨后山茶，心随花落，少女写真定格此刻美好 #拍照# #少女写真# #山茶花#", "cultural_description": "湘湖旅游度假区-香炉水景是杭州著名的景点景点，雨后山茶，心随花落，少女写真定格此刻美好 #拍照# #少女写真# #山茶花#。这里蕴含着丰富的话题, normal, title等文化元素，是了解杭州历史文化的重要窗口。游览时可以深入体验当地特色，感受杭州的独特魅力。建议花费60分钟细细品味这里的文化底蕴。", "latitude": 30.125958, "longitude": 120.207002, "day_index": 1, "poi_index": 2}, {"id": 3, "name": "青山湖相思岛旅游", "description": "青山湖相思岛 清新脱俗的自然风光与浪漫传说交织 穿梭林间小径 湖光山色尽收眼底", "cultural_description": "青山湖相思岛旅游是杭州著名的景点景点，青山湖相思岛 清新脱俗的自然风光与浪漫传说交织 穿梭林间小径 湖光山色尽收眼底。这里蕴含着丰富的攻略, 青山湖, normal等文化元素，是了解杭州历史文化的重要窗口。游览时可以深入体验当地特色，感受杭州的独特魅力。建议花费60分钟细细品味这里的文化底蕴。", "latitude": 30.237338, "longitude": 119.77245, "day_index": 1, "poi_index": 3}]], "center": {"latitude": 30.2056885, "longitude": 119.943751125}, "zoom": 13, "poi_count": 8};
+    const baiduScriptUrl = "/baidu_proxy/api?v=3.0&ak=mbilhfRKjqRXyv6TshyejMlV9tRplWYW";
+    const debugSessionId = "map-1774420126464-7079";
+    const colors = ['#2563eb', '#f97316', '#16a34a', '#7c3aed', '#dc2626'];
+    const mapWatermark = document.getElementById('map-watermark');
+    const mapWatermarkClose = document.getElementById('map-watermark-close');
+    const fallbackMap = document.getElementById('fallback-map');
+    const fallbackMapUrl = "/map_view/route_map_fallback.html";
+    const mapProviderName = document.getElementById('map-provider-name');
+    const mapProviderNote = document.getElementById('map-provider-note');
+    let fallbackActivated = false;
+
+    function reportDebug(type, extra = {}) {
+      const body = JSON.stringify({
+        session_id: debugSessionId,
+        type,
+        page_url: window.location.href,
+        page_referrer: document.referrer,
+        has_bmap: !!window.BMap,
+        bmap_type: typeof window.BMap,
+        bmap_map_type: window.BMap ? typeof window.BMap.Map : 'undefined',
+        user_agent: navigator.userAgent,
+        timestamp_ms: Date.now(),
+        ...extra
+      });
+
+      try {
+        if (navigator.sendBeacon) {
+          const blob = new Blob([body], { type: 'application/json' });
+          if (navigator.sendBeacon('/api/map_client_debug', blob)) {
+            return;
+          }
+        }
+      } catch (error) {
+        console.warn('sendBeacon 调试上报失败:', error);
+      }
+
+      fetch('/api/map_client_debug', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body,
+        keepalive: true
+      }).catch(() => {});
+    }
+
+    function loadBaiduScript() {
+      return new Promise((resolve, reject) => {
+        if (window.BMap && typeof BMap.Map === 'function') {
+          reportDebug('script_already_ready');
+          resolve();
+          return;
+        }
+
+        const existing = document.getElementById('baidu-map-sdk');
+        if (existing) {
+          existing.addEventListener('load', () => {
+            if (window.BMap && typeof BMap.Map === 'function') {
+              reportDebug('script_existing_loaded');
+              resolve();
+            } else {
+              reportDebug('script_existing_missing_bmap');
+              reject(new Error('script_existing_missing_bmap'));
+            }
+          }, { once: true });
+          existing.addEventListener('error', () => {
+            reportDebug('script_existing_error');
+            reject(new Error('script_existing_error'));
+          }, { once: true });
+          return;
+        }
+
+        const script = document.createElement('script');
+        script.id = 'baidu-map-sdk';
+        script.src = baiduScriptUrl;
+        script.async = true;
+        script.defer = true;
+        script.onload = () => {
+          reportDebug('script_onload');
+          if (window.BMap && typeof BMap.Map === 'function') {
+            reportDebug('bmap_ready_after_onload');
+            resolve();
+            return;
+          }
+          reportDebug('script_loaded_without_bmap');
+          reject(new Error('script_loaded_without_bmap'));
+        };
+        script.onerror = () => {
+          reportDebug('script_onerror', { script_src: baiduScriptUrl });
+          reject(new Error('script_onerror'));
+        };
+        document.head.appendChild(script);
+
+        window.setTimeout(() => {
+          if (!(window.BMap && typeof BMap.Map === 'function')) {
+            reportDebug('script_timeout', { script_src: baiduScriptUrl });
+            reject(new Error('script_timeout'));
+          }
+        }, 10000);
+      });
+    }
+
+    function activateFallback(reason) {
+      if (fallbackActivated) {
+        return;
+      }
+      fallbackActivated = true;
+      if (reason) {
+        console.warn(reason);
+      }
+      reportDebug('fallback_activated', { reason });
+      document.getElementById('baidu-map-root').style.display = 'none';
+      if (mapWatermark) {
+        mapWatermark.classList.add('is-visible');
+      }
+      if (mapProviderName) {
+        mapProviderName.textContent = '高德地图兼容模式';
+      }
+      if (mapProviderNote) {
+        mapProviderNote.textContent = '百度地图不可用时，自动回退到底图模式';
+      }
+      if (fallbackMap && fallbackMapUrl) {
+        fallbackMap.style.display = 'block';
+        fallbackMap.src = `${fallbackMapUrl}${fallbackMapUrl.includes('?') ? '&' : '?'}ts=${Date.now()}`;
+      }
+    }
+
+    if (mapWatermarkClose) {
+      mapWatermarkClose.addEventListener('click', () => {
+        if (mapWatermark) {
+          mapWatermark.classList.remove('is-visible');
+        }
+        reportDebug('fallback_banner_closed');
+      });
+    }
+
+    window.addEventListener('error', (event) => {
+      reportDebug('window_error', {
+        message: event.message || '',
+        source: event.filename || '',
+        lineno: event.lineno || 0,
+        colno: event.colno || 0
+      });
+    });
+
+    window.addEventListener('unhandledrejection', (event) => {
+      reportDebug('unhandled_rejection', {
+        reason: String(event.reason || '')
+      });
+    });
+
+    function escapeHtml(value) {
+      return String(value || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function chunk(items, size) {
+      const result = [];
+      for (let index = 0; index < items.length; index += size) {
+        result.push(items.slice(index, index + size));
+      }
+      return result;
+    }
+
+    function translatePoints(rawPoints) {
+      return new Promise((resolve) => {
+        if (!rawPoints.length || !window.BMap || typeof BMap.Convertor !== 'function') {
+          resolve(rawPoints);
+          return;
+        }
+
+        const convertor = new BMap.Convertor();
+        const batches = chunk(rawPoints, 10);
+        const translated = [];
+
+        const walk = (batchIndex) => {
+          if (batchIndex >= batches.length) {
+            resolve(translated.length === rawPoints.length ? translated : rawPoints);
+            return;
+          }
+
+          convertor.translate(batches[batchIndex], 3, 5, function(data) {
+            if (data && data.status === 0 && Array.isArray(data.points)) {
+              translated.push(...data.points);
+            } else {
+              translated.push(...batches[batchIndex]);
+            }
+            walk(batchIndex + 1);
+          });
+        };
+
+        walk(0);
+      });
+    }
+
+    function createInfoWindow(poi, dayIndex, poiIndex) {
+      const description = escapeHtml(poi.description || poi.cultural_description || '暂无详细介绍');
+      const content = `
+        <div class="info-window">
+          <h4>第${dayIndex + 1}天 · 第${poiIndex + 1}站 · ${escapeHtml(poi.name)}</h4>
+          <p>${description}</p>
+        </div>
+      `;
+      return new BMap.InfoWindow(content, { width: 280 });
+    }
+
+    async function renderRoutes(map) {
+      const flattened = [];
+      payload.routes.forEach((dayRoute, dayIndex) => {
+        dayRoute.forEach((poi, poiIndex) => {
+          flattened.push({ poi, dayIndex, poiIndex });
+        });
+      });
+
+      if (!flattened.length) {
+        return;
+      }
+
+      const rawPoints = flattened.map((item) => new BMap.Point(item.poi.longitude, item.poi.latitude));
+      const translatedPoints = await translatePoints(rawPoints);
+      const allPoints = [];
+
+      let cursor = 0;
+      payload.routes.forEach((dayRoute, dayIndex) => {
+        const dayPoints = [];
+
+        dayRoute.forEach((poi, poiIndex) => {
+          const point = translatedPoints[cursor] || rawPoints[cursor];
+          cursor += 1;
+
+          dayPoints.push(point);
+          allPoints.push(point);
+
+          const marker = new BMap.Marker(point);
+          marker.setTitle(poi.name);
+          map.addOverlay(marker);
+
+          const label = new BMap.Label(`${dayIndex + 1}-${poiIndex + 1} ${poi.name}`, {
+            position: point,
+            offset: new BMap.Size(16, -16)
+          });
+          label.setStyle({
+            color: '#0f172a',
+            background: 'rgba(255,255,255,0.92)',
+            border: '1px solid rgba(148,163,184,0.35)',
+            borderRadius: '999px',
+            padding: '4px 10px',
+            fontSize: '12px',
+            boxShadow: '0 8px 18px rgba(15,23,42,0.12)'
+          });
+          map.addOverlay(label);
+
+          const infoWindow = createInfoWindow(poi, dayIndex, poiIndex);
+          marker.addEventListener('click', () => {
+            map.openInfoWindow(infoWindow, point);
+          });
+        });
+
+        if (dayPoints.length > 1) {
+          const polyline = new BMap.Polyline(dayPoints, {
+            strokeColor: colors[dayIndex % colors.length],
+            strokeWeight: 6,
+            strokeOpacity: 0.86
+          });
+          map.addOverlay(polyline);
+        }
+      });
+
+      if (allPoints.length === 1) {
+        map.centerAndZoom(allPoints[0], 15);
+      } else if (allPoints.length > 1) {
+        map.setViewport(allPoints);
+      }
+      reportDebug('render_routes_ok', { poi_count: flattened.length });
+    }
+
+    function bootstrapMap() {
+      reportDebug('bootstrap_start', { script_src: baiduScriptUrl });
+      loadBaiduScript()
+        .then(() => {
+          const map = new BMap.Map('baidu-map-root');
+          const defaultPoint = new BMap.Point(payload.center.longitude, payload.center.latitude);
+          map.centerAndZoom(defaultPoint, payload.zoom || 12);
+          map.enableScrollWheelZoom(true);
+          map.addControl(new BMap.NavigationControl());
+          map.addControl(new BMap.ScaleControl());
+          reportDebug('map_constructed');
+
+          renderRoutes(map).catch((error) => {
+            console.error('百度地图渲染失败:', error);
+            reportDebug('render_routes_error', { reason: String(error && error.message ? error.message : error) });
+            activateFallback('百度地图路线渲染失败，已静默回退到高德底图。');
+          });
+        })
+        .catch((error) => {
+          reportDebug('bootstrap_failed', { reason: String(error && error.message ? error.message : error) });
+          activateFallback('百度地图脚本未正确初始化，已静默回退到高德底图。');
+        });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', bootstrapMap);
+    } else {
+      bootstrapMap();
+    }
+  </script>
 </body>
-<script>
-    
-    
-            var map_dfe8d2e23eab0f530b93c8f8f0ca5cb6 = L.map(
-                "map_dfe8d2e23eab0f530b93c8f8f0ca5cb6",
-                {
-                    center: [30.25, 120.15],
-                    crs: L.CRS.EPSG3857,
-                    ...{
-  "zoom": 13,
-  "zoomControl": true,
-  "preferCanvas": false,
-}
-
-                }
-            );
-
-            
-
-        
-    
-            var tile_layer_7a655d85f58625381f9c0c26c48118c7 = L.tileLayer(
-                "https://webrd01.is.autonavi.com/appmaptile?lang=zh_cn\u0026size=1\u0026scale=1\u0026style=8\u0026x={x}\u0026y={y}\u0026z={z}",
-                {
-  "minZoom": 0,
-  "maxZoom": 18,
-  "maxNativeZoom": 18,
-  "noWrap": false,
-  "attribution": "\u0026copy; \u003ca href=\"https://www.amap.com/\"\u003e\u9ad8\u5fb7\u5730\u56fe\u003c/a\u003e",
-  "subdomains": "abc",
-  "detectRetina": false,
-  "tms": false,
-  "opacity": 1,
-}
-
-            );
-        
-    
-            tile_layer_7a655d85f58625381f9c0c26c48118c7.addTo(map_dfe8d2e23eab0f530b93c8f8f0ca5cb6);
-        
-    
-            var tile_layer_ac82737edc68aea52686f78bf2b2d56b = L.tileLayer(
-                "https://webst01.is.autonavi.com/appmaptile?style=6\u0026x={x}\u0026y={y}\u0026z={z}",
-                {
-  "minZoom": 0,
-  "maxZoom": 18,
-  "maxNativeZoom": 18,
-  "noWrap": false,
-  "attribution": "\u0026copy; \u003ca href=\"https://www.amap.com/\"\u003e\u9ad8\u5fb7\u536b\u661f\u56fe\u003c/a\u003e",
-  "subdomains": "abc",
-  "detectRetina": false,
-  "tms": false,
-  "opacity": 1,
-}
-
-            );
-        
-    
-            tile_layer_ac82737edc68aea52686f78bf2b2d56b.addTo(map_dfe8d2e23eab0f530b93c8f8f0ca5cb6);
-        
-    
-            var layer_control_d3d6b2cbeed53385f100daedfdf46b17_layers = {
-                base_layers : {
-                    "\u9ad8\u5fb7\u5730\u56fe" : tile_layer_7a655d85f58625381f9c0c26c48118c7,
-                    "\u9ad8\u5fb7\u536b\u661f\u56fe" : tile_layer_ac82737edc68aea52686f78bf2b2d56b,
-                },
-                overlays :  {
-                },
-            };
-            let layer_control_d3d6b2cbeed53385f100daedfdf46b17 = L.control.layers(
-                layer_control_d3d6b2cbeed53385f100daedfdf46b17_layers.base_layers,
-                layer_control_d3d6b2cbeed53385f100daedfdf46b17_layers.overlays,
-                {
-  "position": "topright",
-  "collapsed": true,
-  "autoZIndex": true,
-}
-            ).addTo(map_dfe8d2e23eab0f530b93c8f8f0ca5cb6);
-
-        
-    
-            var marker_d70129f6005c7cfdb83ac9e0368830f6 = L.marker(
-                [30.239296, 120.139431],
-                {
-}
-            ).addTo(map_dfe8d2e23eab0f530b93c8f8f0ca5cb6);
-        
-    
-            var icon_e9f0fb42eac04f841423d50f7984d0b7 = L.AwesomeMarkers.icon(
-                {
-  "markerColor": "red",
-  "iconColor": "white",
-  "icon": "info-sign",
-  "prefix": "glyphicon",
-  "extraClasses": "fa-rotate-0",
-}
-            );
-        
-    
-        var popup_0602268dca043a1fc1927e2d35e11a4d = L.popup({
-  "maxWidth": "100%",
-});
-
-        
-            
-                var html_cafbad9fc757e884d648fbd36523a41a = $(`<div id="html_cafbad9fc757e884d648fbd36523a41a" style="width: 100.0%; height: 100.0%;"><b>望山桥</b><br>📍虎丘南门 望山桥北堍 凌霄花依黄墙 如诗如画折扇景<br><br>望山桥是杭州著名的景点景点，📍虎丘南门 望山桥北堍 凌霄花依黄墙 如诗如画折扇景。这里蕴含着丰富的凌霄花, normal, title等文化元素，是了解杭州历史文化的重要窗口。游览时可以深入体验当地特色，感受杭州的独特魅力。建议花费60分钟细细品味这里的文化底蕴。</div>`)[0];
-                popup_0602268dca043a1fc1927e2d35e11a4d.setContent(html_cafbad9fc757e884d648fbd36523a41a);
-            
-        
-
-        marker_d70129f6005c7cfdb83ac9e0368830f6.bindPopup(popup_0602268dca043a1fc1927e2d35e11a4d)
-        ;
-
-        
-    
-    
-            marker_d70129f6005c7cfdb83ac9e0368830f6.bindTooltip(
-                `<div>
-                     第1天 - 景点1: 望山桥
-                 </div>`,
-                {
-  "sticky": true,
-}
-            );
-        
-    
-                marker_d70129f6005c7cfdb83ac9e0368830f6.setIcon(icon_e9f0fb42eac04f841423d50f7984d0b7);
-            
-    
-            var marker_da599a05ea10bdcf0c60b108f139d537 = L.marker(
-                [30.296593, 120.145888],
-                {
-}
-            ).addTo(map_dfe8d2e23eab0f530b93c8f8f0ca5cb6);
-        
-    
-            var icon_84645ce8d6ade5970374d69f71d64f75 = L.AwesomeMarkers.icon(
-                {
-  "markerColor": "red",
-  "iconColor": "white",
-  "icon": "info-sign",
-  "prefix": "glyphicon",
-  "extraClasses": "fa-rotate-0",
-}
-            );
-        
-    
-        var popup_ea5f0bd5c6d72afc9564b372bf318487 = L.popup({
-  "maxWidth": "100%",
-});
-
-        
-            
-                var html_be58d35d3d2ff07c7c4ba7dc26740462 = $(`<div id="html_be58d35d3d2ff07c7c4ba7dc26740462" style="width: 100.0%; height: 100.0%;"><b>卖鱼桥码头</b><br>比起西湖雷峰塔更值得探访的是藏着老杭州古韵的京杭大运河人少街清卖鱼桥码头静候你的到来<br><br>卖鱼桥码头是杭州著名的景点景点，比起西湖雷峰塔更值得探访的是藏着老杭州古韵的京杭大运河人少街清卖鱼桥码头静候你的到来。这里蕴含着丰富的京杭大运河, 杭州, normal等文化元素，是了解杭州历史文化的重要窗口。游览时可以深入体验当地特色，感受杭州的独特魅力。建议花费60分钟细细品味这里的文化底蕴。</div>`)[0];
-                popup_ea5f0bd5c6d72afc9564b372bf318487.setContent(html_be58d35d3d2ff07c7c4ba7dc26740462);
-            
-        
-
-        marker_da599a05ea10bdcf0c60b108f139d537.bindPopup(popup_ea5f0bd5c6d72afc9564b372bf318487)
-        ;
-
-        
-    
-    
-            marker_da599a05ea10bdcf0c60b108f139d537.bindTooltip(
-                `<div>
-                     第1天 - 景点2: 卖鱼桥码头
-                 </div>`,
-                {
-  "sticky": true,
-}
-            );
-        
-    
-                marker_da599a05ea10bdcf0c60b108f139d537.setIcon(icon_84645ce8d6ade5970374d69f71d64f75);
-            
-    
-            var poly_line_c93c2d8f4b95ba02631b17f4cca912ba = L.polyline(
-                [[30.239296, 120.139431], [30.296593, 120.145888]],
-                {"bubblingMouseEvents": true, "color": "red", "dashArray": "5, 10", "dashOffset": null, "fill": false, "fillColor": "red", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.7, "smoothFactor": 1.0, "stroke": true, "weight": 3}
-            ).addTo(map_dfe8d2e23eab0f530b93c8f8f0ca5cb6);
-        
-    
-            var marker_bbdd58a934cd75df5dad5feb39f49fe7 = L.marker(
-                [30.255079, 120.061159],
-                {
-}
-            ).addTo(map_dfe8d2e23eab0f530b93c8f8f0ca5cb6);
-        
-    
-            var icon_4ad28a28799aaaa54c39b3345e820e52 = L.AwesomeMarkers.icon(
-                {
-  "markerColor": "red",
-  "iconColor": "white",
-  "icon": "info-sign",
-  "prefix": "glyphicon",
-  "extraClasses": "fa-rotate-0",
-}
-            );
-        
-    
-        var popup_5c7bad5175e9b8e213230d694c283b7e = L.popup({
-  "maxWidth": "100%",
-});
-
-        
-            
-                var html_b2e1a4fbeba47a7340533f461841fc0a = $(`<div id="html_b2e1a4fbeba47a7340533f461841fc0a" style="width: 100.0%; height: 100.0%;"><b>西溪国家湿地公园</b><br>节日氛围渐浓 西溪湿地灯笼高挂 彩灯随风轻摇 美不胜收<br><br>西溪国家湿地公园是杭州著名的景点景点，节日氛围渐浓 西溪湿地灯笼高挂 彩灯随风轻摇 美不胜收。这里蕴含着丰富的西溪, 湿地, video等文化元素，是了解杭州历史文化的重要窗口。游览时可以深入体验当地特色，感受杭州的独特魅力。建议花费60分钟细细品味这里的文化底蕴。</div>`)[0];
-                popup_5c7bad5175e9b8e213230d694c283b7e.setContent(html_b2e1a4fbeba47a7340533f461841fc0a);
-            
-        
-
-        marker_bbdd58a934cd75df5dad5feb39f49fe7.bindPopup(popup_5c7bad5175e9b8e213230d694c283b7e)
-        ;
-
-        
-    
-    
-            marker_bbdd58a934cd75df5dad5feb39f49fe7.bindTooltip(
-                `<div>
-                     第1天 - 景点3: 西溪国家湿地公园
-                 </div>`,
-                {
-  "sticky": true,
-}
-            );
-        
-    
-                marker_bbdd58a934cd75df5dad5feb39f49fe7.setIcon(icon_4ad28a28799aaaa54c39b3345e820e52);
-            
-    
-            var poly_line_b8ef3dab3b4f08af0f384f9e6de9ecdd = L.polyline(
-                [[30.296593, 120.145888], [30.255079, 120.061159]],
-                {"bubblingMouseEvents": true, "color": "red", "dashArray": "5, 10", "dashOffset": null, "fill": false, "fillColor": "red", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.7, "smoothFactor": 1.0, "stroke": true, "weight": 3}
-            ).addTo(map_dfe8d2e23eab0f530b93c8f8f0ca5cb6);
-        
-    
-            var marker_44488e64c6d472c58f7bbf42637ea199 = L.marker(
-                [30.177195, 120.107481],
-                {
-}
-            ).addTo(map_dfe8d2e23eab0f530b93c8f8f0ca5cb6);
-        
-    
-            var icon_a2e4b9f0ecb2890544ad0b644ae176bf = L.AwesomeMarkers.icon(
-                {
-  "markerColor": "red",
-  "iconColor": "white",
-  "icon": "info-sign",
-  "prefix": "glyphicon",
-  "extraClasses": "fa-rotate-0",
-}
-            );
-        
-    
-        var popup_c237a5972c7c9b8b293a7ebfafd10170 = L.popup({
-  "maxWidth": "100%",
-});
-
-        
-            
-                var html_8b1164029cf9d17a088909bda637c702 = $(`<div id="html_8b1164029cf9d17a088909bda637c702" style="width: 100.0%; height: 100.0%;"><b>杭州之江国家旅游度假区</b><br>杭州之江国家旅游度假区 湖光山色间 悠享自然与文化交融的休闲天堂<br><br>杭州之江国家旅游度假区是杭州著名的景点景点，杭州之江国家旅游度假区 湖光山色间 悠享自然与文化交融的休闲天堂。这里蕴含着丰富的normal, title, desc等文化元素，是了解杭州历史文化的重要窗口。游览时可以深入体验当地特色，感受杭州的独特魅力。建议花费60分钟细细品味这里的文化底蕴。</div>`)[0];
-                popup_c237a5972c7c9b8b293a7ebfafd10170.setContent(html_8b1164029cf9d17a088909bda637c702);
-            
-        
-
-        marker_44488e64c6d472c58f7bbf42637ea199.bindPopup(popup_c237a5972c7c9b8b293a7ebfafd10170)
-        ;
-
-        
-    
-    
-            marker_44488e64c6d472c58f7bbf42637ea199.bindTooltip(
-                `<div>
-                     第1天 - 景点4: 杭州之江国家旅游度假区
-                 </div>`,
-                {
-  "sticky": true,
-}
-            );
-        
-    
-                marker_44488e64c6d472c58f7bbf42637ea199.setIcon(icon_a2e4b9f0ecb2890544ad0b644ae176bf);
-            
-    
-            var poly_line_1fb808bafd2d0dbfdc64a571b99c46ed = L.polyline(
-                [[30.255079, 120.061159], [30.177195, 120.107481]],
-                {"bubblingMouseEvents": true, "color": "red", "dashArray": "5, 10", "dashOffset": null, "fill": false, "fillColor": "red", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.7, "smoothFactor": 1.0, "stroke": true, "weight": 3}
-            ).addTo(map_dfe8d2e23eab0f530b93c8f8f0ca5cb6);
-        
-    
-            var marker_4fefd2ac82027b4f0ba18864a7cc3e42 = L.marker(
-                [30.170096, 120.195555],
-                {
-}
-            ).addTo(map_dfe8d2e23eab0f530b93c8f8f0ca5cb6);
-        
-    
-            var icon_78a90db595a7de189e9ef48218555e58 = L.AwesomeMarkers.icon(
-                {
-  "markerColor": "red",
-  "iconColor": "white",
-  "icon": "info-sign",
-  "prefix": "glyphicon",
-  "extraClasses": "fa-rotate-0",
-}
-            );
-        
-    
-        var popup_7a9c9d0fdfe1eeb84ff1198f13179302 = L.popup({
-  "maxWidth": "100%",
-});
-
-        
-            
-                var html_dd94d4efe80e1a8dd9b80c124263771c = $(`<div id="html_dd94d4efe80e1a8dd9b80c124263771c" style="width: 100.0%; height: 100.0%;"><b>长河古镇</b><br>长河古镇中 老人围聚 手工打糍粑 乐享传统时光 #糍粑# #手工糍粑#<br><br>长河古镇是杭州著名的景点景点，长河古镇中 老人围聚 手工打糍粑 乐享传统时光 #糍粑# #手工糍粑#。这里蕴含着丰富的糍粑, 快乐, 话题等文化元素，是了解杭州历史文化的重要窗口。游览时可以深入体验当地特色，感受杭州的独特魅力。建议花费60分钟细细品味这里的文化底蕴。</div>`)[0];
-                popup_7a9c9d0fdfe1eeb84ff1198f13179302.setContent(html_dd94d4efe80e1a8dd9b80c124263771c);
-            
-        
-
-        marker_4fefd2ac82027b4f0ba18864a7cc3e42.bindPopup(popup_7a9c9d0fdfe1eeb84ff1198f13179302)
-        ;
-
-        
-    
-    
-            marker_4fefd2ac82027b4f0ba18864a7cc3e42.bindTooltip(
-                `<div>
-                     第1天 - 景点5: 长河古镇
-                 </div>`,
-                {
-  "sticky": true,
-}
-            );
-        
-    
-                marker_4fefd2ac82027b4f0ba18864a7cc3e42.setIcon(icon_78a90db595a7de189e9ef48218555e58);
-            
-    
-            var poly_line_4ccc6b4a7aa97ccc0b5dc63abdc68cf2 = L.polyline(
-                [[30.177195, 120.107481], [30.170096, 120.195555]],
-                {"bubblingMouseEvents": true, "color": "red", "dashArray": "5, 10", "dashOffset": null, "fill": false, "fillColor": "red", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.7, "smoothFactor": 1.0, "stroke": true, "weight": 3}
-            ).addTo(map_dfe8d2e23eab0f530b93c8f8f0ca5cb6);
-        
-    
-            var marker_700f92e063e7e5c6b882bf81d7220ed4 = L.marker(
-                [30.143953, 118.921043],
-                {
-}
-            ).addTo(map_dfe8d2e23eab0f530b93c8f8f0ca5cb6);
-        
-    
-            var icon_0c96618095e4847e4cd2d62dbf50c75c = L.AwesomeMarkers.icon(
-                {
-  "markerColor": "blue",
-  "iconColor": "white",
-  "icon": "info-sign",
-  "prefix": "glyphicon",
-  "extraClasses": "fa-rotate-0",
-}
-            );
-        
-    
-        var popup_b500ee5e33b7a100d8e496bc1336381d = L.popup({
-  "maxWidth": "100%",
-});
-
-        
-            
-                var html_c653e945843a34cbd7978637beafab74 = $(`<div id="html_c653e945843a34cbd7978637beafab74" style="width: 100.0%; height: 100.0%;"><b>天路飞瀑旅游景区</b><br>徽州天路自驾游全程125KM建议两天时间途经屯溪古街徽州天路大峡谷白际岭观景台等沿途古树瀑布梯田风光<br><br>天路飞瀑旅游景区是杭州著名的景点景点，徽州天路自驾游全程125KM建议两天时间途经屯溪古街徽州天路大峡谷白际岭观景台等沿途古树瀑布梯田风光。这里蕴含着丰富的徽州, 观景台, 古街等文化元素，是了解杭州历史文化的重要窗口。游览时可以深入体验当地特色，感受杭州的独特魅力。建议花费60分钟细细品味这里的文化底蕴。</div>`)[0];
-                popup_b500ee5e33b7a100d8e496bc1336381d.setContent(html_c653e945843a34cbd7978637beafab74);
-            
-        
-
-        marker_700f92e063e7e5c6b882bf81d7220ed4.bindPopup(popup_b500ee5e33b7a100d8e496bc1336381d)
-        ;
-
-        
-    
-    
-            marker_700f92e063e7e5c6b882bf81d7220ed4.bindTooltip(
-                `<div>
-                     第2天 - 景点1: 天路飞瀑旅游景区
-                 </div>`,
-                {
-  "sticky": true,
-}
-            );
-        
-    
-                marker_700f92e063e7e5c6b882bf81d7220ed4.setIcon(icon_0c96618095e4847e4cd2d62dbf50c75c);
-            
-    
-            var marker_8829fbfdc2bf02e0d36465a6e7670312 = L.marker(
-                [30.125958, 120.207002],
-                {
-}
-            ).addTo(map_dfe8d2e23eab0f530b93c8f8f0ca5cb6);
-        
-    
-            var icon_aa666eb6de99711820e25d1c3b57e5d8 = L.AwesomeMarkers.icon(
-                {
-  "markerColor": "blue",
-  "iconColor": "white",
-  "icon": "info-sign",
-  "prefix": "glyphicon",
-  "extraClasses": "fa-rotate-0",
-}
-            );
-        
-    
-        var popup_9bdf9dc66a916de55d66798bc253f52c = L.popup({
-  "maxWidth": "100%",
-});
-
-        
-            
-                var html_4fcd857e09d4b4ad400908fe40dcdb8d = $(`<div id="html_4fcd857e09d4b4ad400908fe40dcdb8d" style="width: 100.0%; height: 100.0%;"><b>湘湖旅游度假区-香炉水景</b><br>雨后山茶，心随花落，少女写真定格此刻美好 #拍照# #少女写真# #山茶花#<br><br>湘湖旅游度假区-香炉水景是杭州著名的景点景点，雨后山茶，心随花落，少女写真定格此刻美好 #拍照# #少女写真# #山茶花#。这里蕴含着丰富的话题, normal, title等文化元素，是了解杭州历史文化的重要窗口。游览时可以深入体验当地特色，感受杭州的独特魅力。建议花费60分钟细细品味这里的文化底蕴。</div>`)[0];
-                popup_9bdf9dc66a916de55d66798bc253f52c.setContent(html_4fcd857e09d4b4ad400908fe40dcdb8d);
-            
-        
-
-        marker_8829fbfdc2bf02e0d36465a6e7670312.bindPopup(popup_9bdf9dc66a916de55d66798bc253f52c)
-        ;
-
-        
-    
-    
-            marker_8829fbfdc2bf02e0d36465a6e7670312.bindTooltip(
-                `<div>
-                     第2天 - 景点2: 湘湖旅游度假区-香炉水景
-                 </div>`,
-                {
-  "sticky": true,
-}
-            );
-        
-    
-                marker_8829fbfdc2bf02e0d36465a6e7670312.setIcon(icon_aa666eb6de99711820e25d1c3b57e5d8);
-            
-    
-            var poly_line_af2f656fbc5d26d02a0acaaba194e105 = L.polyline(
-                [[30.143953, 118.921043], [30.125958, 120.207002]],
-                {"bubblingMouseEvents": true, "color": "blue", "dashArray": "5, 10", "dashOffset": null, "fill": false, "fillColor": "blue", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.7, "smoothFactor": 1.0, "stroke": true, "weight": 3}
-            ).addTo(map_dfe8d2e23eab0f530b93c8f8f0ca5cb6);
-        
-    
-            var marker_82a5130f54cb63ecf0e052b05df887c2 = L.marker(
-                [30.237338, 119.77245],
-                {
-}
-            ).addTo(map_dfe8d2e23eab0f530b93c8f8f0ca5cb6);
-        
-    
-            var icon_6d605543a50f103d335a33cb8df5a0a3 = L.AwesomeMarkers.icon(
-                {
-  "markerColor": "blue",
-  "iconColor": "white",
-  "icon": "info-sign",
-  "prefix": "glyphicon",
-  "extraClasses": "fa-rotate-0",
-}
-            );
-        
-    
-        var popup_93486613befb956d11d2fc9fec3b337a = L.popup({
-  "maxWidth": "100%",
-});
-
-        
-            
-                var html_e35e64a6e899c674d74ef956268dd854 = $(`<div id="html_e35e64a6e899c674d74ef956268dd854" style="width: 100.0%; height: 100.0%;"><b>青山湖相思岛旅游</b><br>青山湖相思岛 清新脱俗的自然风光与浪漫传说交织 穿梭林间小径 湖光山色尽收眼底<br><br>青山湖相思岛旅游是杭州著名的景点景点，青山湖相思岛 清新脱俗的自然风光与浪漫传说交织 穿梭林间小径 湖光山色尽收眼底。这里蕴含着丰富的攻略, 青山湖, normal等文化元素，是了解杭州历史文化的重要窗口。游览时可以深入体验当地特色，感受杭州的独特魅力。建议花费60分钟细细品味这里的文化底蕴。</div>`)[0];
-                popup_93486613befb956d11d2fc9fec3b337a.setContent(html_e35e64a6e899c674d74ef956268dd854);
-            
-        
-
-        marker_82a5130f54cb63ecf0e052b05df887c2.bindPopup(popup_93486613befb956d11d2fc9fec3b337a)
-        ;
-
-        
-    
-    
-            marker_82a5130f54cb63ecf0e052b05df887c2.bindTooltip(
-                `<div>
-                     第2天 - 景点3: 青山湖相思岛旅游
-                 </div>`,
-                {
-  "sticky": true,
-}
-            );
-        
-    
-                marker_82a5130f54cb63ecf0e052b05df887c2.setIcon(icon_6d605543a50f103d335a33cb8df5a0a3);
-            
-    
-            var poly_line_17b0e2742b883071a2968f1b92cf6ce9 = L.polyline(
-                [[30.125958, 120.207002], [30.237338, 119.77245]],
-                {"bubblingMouseEvents": true, "color": "blue", "dashArray": "5, 10", "dashOffset": null, "fill": false, "fillColor": "blue", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.7, "smoothFactor": 1.0, "stroke": true, "weight": 3}
-            ).addTo(map_dfe8d2e23eab0f530b93c8f8f0ca5cb6);
-        
-    
-            var marker_b766f910b5f4fcb32ffce20b6ff80d29 = L.marker(
-                [30.13226, 120.217125],
-                {
-}
-            ).addTo(map_dfe8d2e23eab0f530b93c8f8f0ca5cb6);
-        
-    
-            var icon_22cd160c59fadbfa5886141dd6549bf9 = L.AwesomeMarkers.icon(
-                {
-  "markerColor": "blue",
-  "iconColor": "white",
-  "icon": "info-sign",
-  "prefix": "glyphicon",
-  "extraClasses": "fa-rotate-0",
-}
-            );
-        
-    
-        var popup_bd9ba7512d756ca732d45ed3730c6217 = L.popup({
-  "maxWidth": "100%",
-});
-
-        
-            
-                var html_63dce247d375bfdb4e77809e985aafc1 = $(`<div id="html_63dce247d375bfdb4e77809e985aafc1" style="width: 100.0%; height: 100.0%;"><b>湘湖国家旅游度假区</b><br>秋天的湘湖 自然风光与历史文化的完美交融 江浙沪国庆周边游不可错过<br><br>湘湖国家旅游度假区是杭州著名的景点景点，秋天的湘湖 自然风光与历史文化的完美交融 江浙沪国庆周边游不可错过。这里蕴含着丰富的江浙沪, 走起, normal等文化元素，是了解杭州历史文化的重要窗口。游览时可以深入体验当地特色，感受杭州的独特魅力。建议花费60分钟细细品味这里的文化底蕴。</div>`)[0];
-                popup_bd9ba7512d756ca732d45ed3730c6217.setContent(html_63dce247d375bfdb4e77809e985aafc1);
-            
-        
-
-        marker_b766f910b5f4fcb32ffce20b6ff80d29.bindPopup(popup_bd9ba7512d756ca732d45ed3730c6217)
-        ;
-
-        
-    
-    
-            marker_b766f910b5f4fcb32ffce20b6ff80d29.bindTooltip(
-                `<div>
-                     第2天 - 景点4: 湘湖国家旅游度假区
-                 </div>`,
-                {
-  "sticky": true,
-}
-            );
-        
-    
-                marker_b766f910b5f4fcb32ffce20b6ff80d29.setIcon(icon_22cd160c59fadbfa5886141dd6549bf9);
-            
-    
-            var poly_line_1ca1c42a2d8dd5a634aa86cc6d622c5a = L.polyline(
-                [[30.237338, 119.77245], [30.13226, 120.217125]],
-                {"bubblingMouseEvents": true, "color": "blue", "dashArray": "5, 10", "dashOffset": null, "fill": false, "fillColor": "blue", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.7, "smoothFactor": 1.0, "stroke": true, "weight": 3}
-            ).addTo(map_dfe8d2e23eab0f530b93c8f8f0ca5cb6);
-        
-    
-            var marker_3a66567c6f773fe170bc8e85fbec4421 = L.marker(
-                [30.145624, 119.239771],
-                {
-}
-            ).addTo(map_dfe8d2e23eab0f530b93c8f8f0ca5cb6);
-        
-    
-            var icon_d5cea967e5033763b1ceef35ee4fa38f = L.AwesomeMarkers.icon(
-                {
-  "markerColor": "blue",
-  "iconColor": "white",
-  "icon": "info-sign",
-  "prefix": "glyphicon",
-  "extraClasses": "fa-rotate-0",
-}
-            );
-        
-    
-        var popup_db8a5cf1eacb936857c427194d58a645 = L.popup({
-  "maxWidth": "100%",
-});
-
-        
-            
-                var html_caa800e97a1e7242c59f4b11ba707ed4 = $(`<div id="html_caa800e97a1e7242c59f4b11ba707ed4" style="width: 100.0%; height: 100.0%;"><b>杭州风之谷大草原景区</b><br>不是新疆 杭州人自己的“阿勒泰”⛰️ 18图尽览风之谷大草原美景 美哭了<br><br>杭州风之谷大草原景区是杭州著名的景点景点，不是新疆 杭州人自己的“阿勒泰”⛰️ 18图尽览风之谷大草原美景 美哭了。这里蕴含着丰富的啊啊啊, normal, title等文化元素，是了解杭州历史文化的重要窗口。游览时可以深入体验当地特色，感受杭州的独特魅力。建议花费60分钟细细品味这里的文化底蕴。</div>`)[0];
-                popup_db8a5cf1eacb936857c427194d58a645.setContent(html_caa800e97a1e7242c59f4b11ba707ed4);
-            
-        
-
-        marker_3a66567c6f773fe170bc8e85fbec4421.bindPopup(popup_db8a5cf1eacb936857c427194d58a645)
-        ;
-
-        
-    
-    
-            marker_3a66567c6f773fe170bc8e85fbec4421.bindTooltip(
-                `<div>
-                     第2天 - 景点5: 杭州风之谷大草原景区
-                 </div>`,
-                {
-  "sticky": true,
-}
-            );
-        
-    
-                marker_3a66567c6f773fe170bc8e85fbec4421.setIcon(icon_d5cea967e5033763b1ceef35ee4fa38f);
-            
-    
-            var poly_line_34a55eeb0690468f14e1a224616c7de0 = L.polyline(
-                [[30.13226, 120.217125], [30.145624, 119.239771]],
-                {"bubblingMouseEvents": true, "color": "blue", "dashArray": "5, 10", "dashOffset": null, "fill": false, "fillColor": "blue", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.7, "smoothFactor": 1.0, "stroke": true, "weight": 3}
-            ).addTo(map_dfe8d2e23eab0f530b93c8f8f0ca5cb6);
-        
-    
-            var marker_b3b4b2f98cda8880b5d00519a4e167cf = L.marker(
-                [30.192398, 120.066523],
-                {
-}
-            ).addTo(map_dfe8d2e23eab0f530b93c8f8f0ca5cb6);
-        
-    
-            var icon_7fe481413615cbe57812b6ec27bc41fc = L.AwesomeMarkers.icon(
-                {
-  "markerColor": "green",
-  "iconColor": "white",
-  "icon": "info-sign",
-  "prefix": "glyphicon",
-  "extraClasses": "fa-rotate-0",
-}
-            );
-        
-    
-        var popup_5cfcbd1bc6823d427180e69850843934 = L.popup({
-  "maxWidth": "100%",
-});
-
-        
-            
-                var html_cdf936e4a79cd90a50c51437d22d03cf = $(`<div id="html_cdf936e4a79cd90a50c51437d22d03cf" style="width: 100.0%; height: 100.0%;"><b>大清谷</b><br>雨幕下的大清谷 绿意更浓 静谧如诗 适合发呆与沉思 🌿🌧️<br><br>大清谷是杭州著名的景点景点，雨幕下的大清谷 绿意更浓 静谧如诗 适合发呆与沉思 🌿🌧️。这里蕴含着丰富的雨天, 杭州, normal等文化元素，是了解杭州历史文化的重要窗口。游览时可以深入体验当地特色，感受杭州的独特魅力。建议花费60分钟细细品味这里的文化底蕴。</div>`)[0];
-                popup_5cfcbd1bc6823d427180e69850843934.setContent(html_cdf936e4a79cd90a50c51437d22d03cf);
-            
-        
-
-        marker_b3b4b2f98cda8880b5d00519a4e167cf.bindPopup(popup_5cfcbd1bc6823d427180e69850843934)
-        ;
-
-        
-    
-    
-            marker_b3b4b2f98cda8880b5d00519a4e167cf.bindTooltip(
-                `<div>
-                     第3天 - 景点1: 大清谷
-                 </div>`,
-                {
-  "sticky": true,
-}
-            );
-        
-    
-                marker_b3b4b2f98cda8880b5d00519a4e167cf.setIcon(icon_7fe481413615cbe57812b6ec27bc41fc);
-            
-    
-            var marker_be60c28f24e93f9da2b5f04a43727424 = L.marker(
-                [30.423485, 119.711177],
-                {
-}
-            ).addTo(map_dfe8d2e23eab0f530b93c8f8f0ca5cb6);
-        
-    
-            var icon_6f05f4695b4c948793b3eecf9d63f539 = L.AwesomeMarkers.icon(
-                {
-  "markerColor": "green",
-  "iconColor": "white",
-  "icon": "info-sign",
-  "prefix": "glyphicon",
-  "extraClasses": "fa-rotate-0",
-}
-            );
-        
-    
-        var popup_6a253b180aa2c072552a3c42a0c3787d = L.popup({
-  "maxWidth": "100%",
-});
-
-        
-            
-                var html_56f6f74e75c95e0f5474f406b9c2fd2b = $(`<div id="html_56f6f74e75c95e0f5474f406b9c2fd2b" style="width: 100.0%; height: 100.0%;"><b>山沟沟旅游区</b><br>比起九溪 更推荐杭州这条夏日玩水路线 浪花翻滚 躲进26℃避暑胜地 与好友共享清凉时刻<br><br>山沟沟旅游区是杭州著名的景点景点，比起九溪 更推荐杭州这条夏日玩水路线 浪花翻滚 躲进26℃避暑胜地 与好友共享清凉时刻。这里蕴含着丰富的玩水, normal, title等文化元素，是了解杭州历史文化的重要窗口。游览时可以深入体验当地特色，感受杭州的独特魅力。建议花费60分钟细细品味这里的文化底蕴。</div>`)[0];
-                popup_6a253b180aa2c072552a3c42a0c3787d.setContent(html_56f6f74e75c95e0f5474f406b9c2fd2b);
-            
-        
-
-        marker_be60c28f24e93f9da2b5f04a43727424.bindPopup(popup_6a253b180aa2c072552a3c42a0c3787d)
-        ;
-
-        
-    
-    
-            marker_be60c28f24e93f9da2b5f04a43727424.bindTooltip(
-                `<div>
-                     第3天 - 景点2: 山沟沟旅游区
-                 </div>`,
-                {
-  "sticky": true,
-}
-            );
-        
-    
-                marker_be60c28f24e93f9da2b5f04a43727424.setIcon(icon_6f05f4695b4c948793b3eecf9d63f539);
-            
-    
-            var poly_line_c3a46d328c0faaf63f8370871f313f2f = L.polyline(
-                [[30.192398, 120.066523], [30.423485, 119.711177]],
-                {"bubblingMouseEvents": true, "color": "green", "dashArray": "5, 10", "dashOffset": null, "fill": false, "fillColor": "green", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.7, "smoothFactor": 1.0, "stroke": true, "weight": 3}
-            ).addTo(map_dfe8d2e23eab0f530b93c8f8f0ca5cb6);
-        
-    
-            var marker_9fa21c8bc6eaf0cc054060f309d26c26 = L.marker(
-                [29.47141, 118.668976],
-                {
-}
-            ).addTo(map_dfe8d2e23eab0f530b93c8f8f0ca5cb6);
-        
-    
-            var icon_49deaffeafefcd5b5347c51d75d127f8 = L.AwesomeMarkers.icon(
-                {
-  "markerColor": "green",
-  "iconColor": "white",
-  "icon": "info-sign",
-  "prefix": "glyphicon",
-  "extraClasses": "fa-rotate-0",
-}
-            );
-        
-    
-        var popup_a6a5cd2fd0328625010f74e39be5b77e = L.popup({
-  "maxWidth": "100%",
-});
-
-        
-            
-                var html_d63c79ddf1f4d26b0f54a888e74b187a = $(`<div id="html_d63c79ddf1f4d26b0f54a888e74b187a" style="width: 100.0%; height: 100.0%;"><b>文渊狮城旅游度假区</b><br>千岛湖5-7月必游 文渊狮城啤酒小镇天屿山 精选路线含交通美食住宿建议 省时避坑<br><br>文渊狮城旅游度假区是杭州著名的景点景点，千岛湖5-7月必游 文渊狮城啤酒小镇天屿山 精选路线含交通美食住宿建议 省时避坑。这里蕴含着丰富的狮城, 天屿, 千岛湖等文化元素，是了解杭州历史文化的重要窗口。游览时可以深入体验当地特色，感受杭州的独特魅力。建议花费60分钟细细品味这里的文化底蕴。</div>`)[0];
-                popup_a6a5cd2fd0328625010f74e39be5b77e.setContent(html_d63c79ddf1f4d26b0f54a888e74b187a);
-            
-        
-
-        marker_9fa21c8bc6eaf0cc054060f309d26c26.bindPopup(popup_a6a5cd2fd0328625010f74e39be5b77e)
-        ;
-
-        
-    
-    
-            marker_9fa21c8bc6eaf0cc054060f309d26c26.bindTooltip(
-                `<div>
-                     第3天 - 景点3: 文渊狮城旅游度假区
-                 </div>`,
-                {
-  "sticky": true,
-}
-            );
-        
-    
-                marker_9fa21c8bc6eaf0cc054060f309d26c26.setIcon(icon_49deaffeafefcd5b5347c51d75d127f8);
-            
-    
-            var poly_line_d74c8d4ccc59bfeb3ed1c42c7947fa41 = L.polyline(
-                [[30.423485, 119.711177], [29.47141, 118.668976]],
-                {"bubblingMouseEvents": true, "color": "green", "dashArray": "5, 10", "dashOffset": null, "fill": false, "fillColor": "green", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.7, "smoothFactor": 1.0, "stroke": true, "weight": 3}
-            ).addTo(map_dfe8d2e23eab0f530b93c8f8f0ca5cb6);
-        
-    
-            var marker_115a6c30ead922abef05c9aea830da2e = L.marker(
-                [29.546884, 119.544847],
-                {
-}
-            ).addTo(map_dfe8d2e23eab0f530b93c8f8f0ca5cb6);
-        
-    
-            var icon_4204d76a17551ab73adca2eef93ce203 = L.AwesomeMarkers.icon(
-                {
-  "markerColor": "green",
-  "iconColor": "white",
-  "icon": "info-sign",
-  "prefix": "glyphicon",
-  "extraClasses": "fa-rotate-0",
-}
-            );
-        
-    
-        var popup_303c7eeb56fa16bcdc2d8dda3f3eea8b = L.popup({
-  "maxWidth": "100%",
-});
-
-        
-            
-                var html_b08b225d6c7db9e23e1ef50dadb6c464 = $(`<div id="html_b08b225d6c7db9e23e1ef50dadb6c464" style="width: 100.0%; height: 100.0%;"><b>七里扬帆</b><br>杭州团建新宠 江面扬帆竞速 七里扬帆带你领略江南水乡魅力<br><br>七里扬帆是杭州著名的景点景点，杭州团建新宠 江面扬帆竞速 七里扬帆带你领略江南水乡魅力。这里蕴含着丰富的团建, 杭州, 周边游等文化元素，是了解杭州历史文化的重要窗口。游览时可以深入体验当地特色，感受杭州的独特魅力。建议花费60分钟细细品味这里的文化底蕴。</div>`)[0];
-                popup_303c7eeb56fa16bcdc2d8dda3f3eea8b.setContent(html_b08b225d6c7db9e23e1ef50dadb6c464);
-            
-        
-
-        marker_115a6c30ead922abef05c9aea830da2e.bindPopup(popup_303c7eeb56fa16bcdc2d8dda3f3eea8b)
-        ;
-
-        
-    
-    
-            marker_115a6c30ead922abef05c9aea830da2e.bindTooltip(
-                `<div>
-                     第3天 - 景点4: 七里扬帆
-                 </div>`,
-                {
-  "sticky": true,
-}
-            );
-        
-    
-                marker_115a6c30ead922abef05c9aea830da2e.setIcon(icon_4204d76a17551ab73adca2eef93ce203);
-            
-    
-            var poly_line_bed3f86a054fefde7b95e8a8d919e35f = L.polyline(
-                [[29.47141, 118.668976], [29.546884, 119.544847]],
-                {"bubblingMouseEvents": true, "color": "green", "dashArray": "5, 10", "dashOffset": null, "fill": false, "fillColor": "green", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.7, "smoothFactor": 1.0, "stroke": true, "weight": 3}
-            ).addTo(map_dfe8d2e23eab0f530b93c8f8f0ca5cb6);
-        
-    
-            var marker_d531aef7b6de7f5df3c53f23ab106b26 = L.marker(
-                [29.950264, 120.309091],
-                {
-}
-            ).addTo(map_dfe8d2e23eab0f530b93c8f8f0ca5cb6);
-        
-    
-            var icon_afe3a916c822fc94647bba7c1e9943c4 = L.AwesomeMarkers.icon(
-                {
-  "markerColor": "green",
-  "iconColor": "white",
-  "icon": "info-sign",
-  "prefix": "glyphicon",
-  "extraClasses": "fa-rotate-0",
-}
-            );
-        
-    
-        var popup_8ab6565314f852be694d6aabe90c0896 = L.popup({
-  "maxWidth": "100%",
-});
-
-        
-            
-                var html_19fa08df90554343ddf8f496da0a88d5 = $(`<div id="html_19fa08df90554343ddf8f496da0a88d5" style="width: 100.0%; height: 100.0%;"><b>欢潭村旅游度假区</b><br>杭州萧山欢潭村青山环抱鸟语花香古韵犹存的小众古镇<br><br>欢潭村旅游度假区是杭州著名的景点景点，杭州萧山欢潭村青山环抱鸟语花香古韵犹存的小众古镇。这里蕴含着丰富的萧山, 古村落, 杭州等文化元素，是了解杭州历史文化的重要窗口。游览时可以深入体验当地特色，感受杭州的独特魅力。建议花费60分钟细细品味这里的文化底蕴。</div>`)[0];
-                popup_8ab6565314f852be694d6aabe90c0896.setContent(html_19fa08df90554343ddf8f496da0a88d5);
-            
-        
-
-        marker_d531aef7b6de7f5df3c53f23ab106b26.bindPopup(popup_8ab6565314f852be694d6aabe90c0896)
-        ;
-
-        
-    
-    
-            marker_d531aef7b6de7f5df3c53f23ab106b26.bindTooltip(
-                `<div>
-                     第3天 - 景点5: 欢潭村旅游度假区
-                 </div>`,
-                {
-  "sticky": true,
-}
-            );
-        
-    
-                marker_d531aef7b6de7f5df3c53f23ab106b26.setIcon(icon_afe3a916c822fc94647bba7c1e9943c4);
-            
-    
-            var poly_line_526be019581399a9a6e5fe0ededf4d1d = L.polyline(
-                [[29.546884, 119.544847], [29.950264, 120.309091]],
-                {"bubblingMouseEvents": true, "color": "green", "dashArray": "5, 10", "dashOffset": null, "fill": false, "fillColor": "green", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.7, "smoothFactor": 1.0, "stroke": true, "weight": 3}
-            ).addTo(map_dfe8d2e23eab0f530b93c8f8f0ca5cb6);
-        
-    
-            var marker_7334771f0b6041e692584b8778cbd815 = L.marker(
-                [29.58946, 119.218206],
-                {
-}
-            ).addTo(map_dfe8d2e23eab0f530b93c8f8f0ca5cb6);
-        
-    
-            var icon_b855a85bda0989ca9796a13166602943 = L.AwesomeMarkers.icon(
-                {
-  "markerColor": "purple",
-  "iconColor": "white",
-  "icon": "info-sign",
-  "prefix": "glyphicon",
-  "extraClasses": "fa-rotate-0",
-}
-            );
-        
-    
-        var popup_e9f12b8e7d87e13f0f28c905579d923d = L.popup({
-  "maxWidth": "100%",
-});
-
-        
-            
-                var html_76f58ce284909ebcc2fbcee6852d22f0 = $(`<div id="html_76f58ce284909ebcc2fbcee6852d22f0" style="width: 100.0%; height: 100.0%;"><b>千岛湖森林氧吧</b><br>千岛湖森林氧吧 绿海氧吧 森林环绕 空气清新 如诗如画 心旷神怡<br><br>千岛湖森林氧吧是杭州著名的景点景点，千岛湖森林氧吧 绿海氧吧 森林环绕 空气清新 如诗如画 心旷神怡。这里蕴含着丰富的萌萌, 避雷, normal等文化元素，是了解杭州历史文化的重要窗口。游览时可以深入体验当地特色，感受杭州的独特魅力。建议花费60分钟细细品味这里的文化底蕴。</div>`)[0];
-                popup_e9f12b8e7d87e13f0f28c905579d923d.setContent(html_76f58ce284909ebcc2fbcee6852d22f0);
-            
-        
-
-        marker_7334771f0b6041e692584b8778cbd815.bindPopup(popup_e9f12b8e7d87e13f0f28c905579d923d)
-        ;
-
-        
-    
-    
-            marker_7334771f0b6041e692584b8778cbd815.bindTooltip(
-                `<div>
-                     第4天 - 景点1: 千岛湖森林氧吧
-                 </div>`,
-                {
-  "sticky": true,
-}
-            );
-        
-    
-                marker_7334771f0b6041e692584b8778cbd815.setIcon(icon_b855a85bda0989ca9796a13166602943);
-            
-</script>
 </html>

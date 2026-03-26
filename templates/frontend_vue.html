@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智游灵</title>
+    <script>
+        window.__YOULING_ROUTER_BASE__ = {{ ((((request.script_root or '') ~ '/') if request.script_root else '/'))|tojson|safe }};
+    </script>
+    <link rel="stylesheet" href="{{ (request.script_root or '') }}/static/vue-unified/assets/frontend.css">
+</head>
+<body>
+    <div id="app"></div>
+    <script type="module" src="{{ (request.script_root or '') }}/static/vue-unified/assets/frontend.js"></script>
+</body>
+</html>
